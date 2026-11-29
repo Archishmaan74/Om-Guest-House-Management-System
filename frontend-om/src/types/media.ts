@@ -6,3 +6,8 @@ export interface Media {
   resourceId?: string;
   createdAt: string;
 }
+
+export type MediaQuery = string | {
+  resourceType: string;
+  resourceId?: string;
+};

@@ -8,3 +8,24 @@ export interface RoomCategory {
   bathroomType: string;
   pricePerNight: number;
 }
+
+export interface Room {
+  id: number;
+  roomNumber: string;
+  name: string | null;
+  available: boolean;
+  amenities: string[];
+  roomCategory: RoomCategory;
+}
+
+export interface RoomFilters {
+  category: string;
+  occupancy: string;
+  airConditioned: string;
+  bathroomType: string;
+  priceRange: number[];
+}
+
+export interface RoomCardProps {
+  room: Room;
+}
