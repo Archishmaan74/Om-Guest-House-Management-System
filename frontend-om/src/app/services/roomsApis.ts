@@ -5,14 +5,14 @@ import type { RoomCategory } from "../../types/room";
 export const roomsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getRoomCategories: builder.query<RoomCategory[], void>({
-      query: () => "/rooms",
+      query: () => "/room-categories",
       transformResponse: (response: ApiResponse<RoomCategory[]>) =>
         response.data,
       providesTags: ["Rooms"],
     }),
 
     getRoomCategoryById: builder.query<RoomCategory, number>({
-      query: (id) => `/rooms/${id}`,
+      query: (id) => `/room-categories/${id}`,
       transformResponse: (response: ApiResponse<RoomCategory>) => response.data,
       providesTags: ["Rooms"],
     }),
