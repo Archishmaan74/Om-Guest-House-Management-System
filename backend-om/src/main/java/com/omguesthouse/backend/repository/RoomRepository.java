@@ -11,10 +11,11 @@ import java.util.Optional;
 @Repository
 public interface RoomRepository extends JpaRepository<Room, Long> {
 
-    @EntityGraph(attributePaths = "roomCategory")
-    List<Room> findAllByOrderByRoomNumberAsc();
+    @Override
+    @EntityGraph(attributePaths = {"roomCategory", "amenities"})
+    List<Room> findAll();
 
     @Override
-    @EntityGraph(attributePaths = "roomCategory")
+    @EntityGraph(attributePaths = {"roomCategory", "amenities"})
     Optional<Room> findById(Long id);
 }
