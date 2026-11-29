@@ -15,9 +15,4 @@ public interface MediaRepository extends JpaRepository<Media, Long> {
             String resourceType,
             String resourceId
     );
-
-    List<Media> findByResourceTypeAndResourceIdIn(
-            String resourceType,
-            List<String> resourceIds
-    );
 }
