@@ -10,6 +10,7 @@ import { CssBaseline } from "@mui/material";
 import { ThemeProvider } from "@mui/material/styles";
 
 import Home from "./pages/Home/Home";
+import Rooms from "./pages/Rooms/Rooms";
 import AppLayout from "./AppLayout";
 import PublicLayout from "./PublicLayout";
 import theme from "./theme/theme";
@@ -21,7 +22,7 @@ const router = createBrowserRouter(
     <>
       <Route element={<PublicLayout />}>
         <Route path="/" element={<Home />} />
-        <Route path="/rooms" element={<div>Rooms</div>} />
+        <Route path="/rooms" element={<Rooms />} />
         <Route path="/rooms/:id" element={<div>Room Details</div>} />
         <Route path="/about" element={<div>About Us</div>} />
         <Route path="/contact" element={<div>Contact</div>} />
