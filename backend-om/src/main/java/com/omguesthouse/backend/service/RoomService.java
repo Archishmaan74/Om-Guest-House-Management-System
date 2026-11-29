@@ -1,26 +1,29 @@
 package com.omguesthouse.backend.service;
 
-import com.omguesthouse.backend.entity.RoomCategory;
-import com.omguesthouse.backend.repository.RoomCategoryRepository;
+import com.omguesthouse.backend.entity.Room;
+import com.omguesthouse.backend.exception.ResourceNotFoundException;
+import com.omguesthouse.backend.repository.RoomRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class RoomService {
 
-    private final RoomCategoryRepository roomCategoryRepository;
+    private final RoomRepository roomRepository;
 
-    public RoomService(RoomCategoryRepository roomCategoryRepository) {
-        this.roomCategoryRepository = roomCategoryRepository;
+    public RoomService(RoomRepository roomRepository) {
+        this.roomRepository = roomRepository;
     }
 
-    public List<RoomCategory> getAllRoomCategories() {
-        return roomCategoryRepository.findAll();
+    public List<Room> getAllRooms() {
+        return roomRepository.findAll();
     }
 
-    public Optional<RoomCategory> getRoomCategoryById(Long id) {
-        return roomCategoryRepository.findById(id);
+    public Room getRoomById(Long id) {
+        return roomRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Room not found with id: " + id
+                ));
     }
 }

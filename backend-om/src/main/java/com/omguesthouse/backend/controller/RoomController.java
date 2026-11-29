@@ -1,8 +1,7 @@
 package com.omguesthouse.backend.controller;
 
 import com.omguesthouse.backend.dto.ApiResponse;
-import com.omguesthouse.backend.entity.RoomCategory;
-import com.omguesthouse.backend.exception.ResourceNotFoundException;
+import com.omguesthouse.backend.entity.Room;
 import com.omguesthouse.backend.service.RoomService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,28 +19,23 @@ public class RoomController {
     }
 
     @GetMapping
-    public ApiResponse<List<RoomCategory>> getAllRoomCategories() {
+    public ApiResponse<List<Room>> getAllRooms() {
         return new ApiResponse<>(
                 true,
-                "Room categories retrieved successfully",
-                roomService.getAllRoomCategories()
+                "Rooms retrieved successfully",
+                roomService.getAllRooms()
         );
     }
 
-    @GetMapping(path = "/{id}")
-    public ResponseEntity<ApiResponse<RoomCategory>> getRoomCategoryById(
-            @PathVariable Long id) {
-
-        RoomCategory category = roomService.getRoomCategoryById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Room category not found with id: " + id
-                ));
-
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<Room>> getRoomById(
+            @PathVariable Long id
+    ) {
         return ResponseEntity.ok(
                 new ApiResponse<>(
                         true,
-                        "Room category retrieved successfully",
-                        category
+                        "Room retrieved successfully",
+                        roomService.getRoomById(id)
                 )
         );
     }
