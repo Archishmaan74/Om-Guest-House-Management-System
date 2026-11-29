@@ -1,7 +1,7 @@
 package com.omguesthouse.backend.controller;
 
 import com.omguesthouse.backend.dto.ApiResponse;
-import com.omguesthouse.backend.dto.RoomResponse;
+import com.omguesthouse.backend.entity.Room;
 import com.omguesthouse.backend.service.RoomService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,7 +19,7 @@ public class RoomController {
     }
 
     @GetMapping
-    public ApiResponse<List<RoomResponse>> getAllRooms() {
+    public ApiResponse<List<Room>> getAllRooms() {
         return new ApiResponse<>(
                 true,
                 "Rooms retrieved successfully",
@@ -28,7 +28,7 @@ public class RoomController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<RoomResponse>> getRoomById(
+    public ResponseEntity<ApiResponse<Room>> getRoomById(
             @PathVariable Long id
     ) {
         return ResponseEntity.ok(
