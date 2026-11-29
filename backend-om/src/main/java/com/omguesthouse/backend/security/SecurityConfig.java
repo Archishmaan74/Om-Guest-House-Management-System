@@ -49,7 +49,8 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/auth/**",
                                 "/health",
-                                "/rooms/**"
+                                "/rooms/**",
+                                "/room-categories/**"
                         ).permitAll()
 
                         .requestMatchers(
