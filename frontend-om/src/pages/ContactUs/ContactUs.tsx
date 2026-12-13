@@ -5,119 +5,162 @@ import {
   Paper,
   TextField,
   Typography,
+  Alert,
+  CircularProgress,
 } from "@mui/material";
+import { useState } from "react";
 
 import { ContactUsStyles } from "./ContactUsStyles";
-
+import { useSubmitContactMessageMutation } from "../../app/services/roomsApis";
 const ContactUs = () => {
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const [submitContactMessage, { isLoading }] =
+    useSubmitContactMessageMutation();
+
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+
+  const [successMessage, setSuccessMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    // Backend API integration can be added later.
+    setSuccessMessage("");
+    setErrorMessage("");
+
+    try {
+      await submitContactMessage({
+        fullName: fullName.trim(),
+        email: email.trim(),
+        message: message.trim(),
+      }).unwrap();
+
+      setSuccessMessage("Your message has been submitted successfully!");
+
+      setFullName("");
+      setEmail("");
+      setMessage("");
+    } catch {
+      setErrorMessage("Unable to submit your message. Please try again later.");
+    }
   };
 
   return (
     <ContactUsStyles>
       <Container maxWidth="lg">
         <Box className="contact-container">
-          {/* Heading */}
           <Box sx={{ mb: 3 }}>
             <Typography className="section-label">CONTACT US</Typography>
-
             <Typography className="page-heading">Get in Touch</Typography>
-
             <Typography className="intro-text">
               We'd love to hear from you. Contact us for bookings, enquiries or
               assistance.
             </Typography>
           </Box>
 
-          {/* Contact Information */}
           <Box className="contact-cards">
-            {/* Call Us */}
             <Paper elevation={0} className="info-card">
               <Typography className="info-icon">☎</Typography>
-
               <Typography variant="h6" className="info-title">
                 Call Us
               </Typography>
-
               <Typography className="info-description">9415263081</Typography>
             </Paper>
 
-            {/* Email Us */}
             <Paper elevation={0} className="info-card">
               <Typography className="info-icon">✉</Typography>
-
               <Typography variant="h6" className="info-title">
                 Email Us
               </Typography>
-
               <Typography className="info-description">
                 sheo76@gmail.comS
               </Typography>
             </Paper>
           </Box>
 
-          {/* Contact Form */}
           <Paper elevation={0} className="form-card">
             <Typography variant="h5" className="form-heading">
               Send Us a Message
             </Typography>
 
+            {successMessage && (
+              <Alert severity="success" sx={{ mb: 2 }}>
+                {successMessage}
+              </Alert>
+            )}
+
+            {errorMessage && (
+              <Alert severity="error" sx={{ mb: 2 }}>
+                {errorMessage}
+              </Alert>
+            )}
+
             <Box component="form" onSubmit={handleSubmit}>
-              {/* Full Name */}
               <Box className="form-field">
                 <Typography className="field-label">Full Name</Typography>
-
                 <TextField
                   fullWidth
                   required
+                  value={fullName}
+                  onChange={(event) => setFullName(event.target.value)}
                   placeholder="Enter your name"
                   className="form-input"
+                  slotProps={{
+                    htmlInput: { maxLength: 100 },
+                  }}
                 />
               </Box>
 
-              {/* Email Address */}
               <Box className="form-field">
                 <Typography className="field-label">Email Address</Typography>
-
                 <TextField
                   fullWidth
                   required
                   type="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
                   placeholder="Enter your email"
                   className="form-input"
+                  slotProps={{
+                    htmlInput: { maxLength: 100 },
+                  }}
                 />
               </Box>
 
-              {/* Message */}
               <Box className="form-field">
                 <Typography className="field-label">Message</Typography>
-
                 <TextField
                   fullWidth
                   required
                   multiline
                   rows={4}
+                  value={message}
+                  onChange={(event) => setMessage(event.target.value)}
                   placeholder="Write your message..."
                   className="form-input"
+                  slotProps={{
+                    htmlInput: { maxLength: 100 },
+                  }}
                 />
               </Box>
 
-              {/* Submit Button */}
               <Button
                 type="submit"
                 fullWidth
                 variant="contained"
                 className="submit-button"
+                disabled={isLoading}
               >
-                Send Message
+                {isLoading ? (
+                  <CircularProgress size={24} color="inherit" />
+                ) : (
+                  "Send Message"
+                )}
               </Button>
             </Box>
           </Paper>
 
-          {/* Google Maps Location */}
           <Box className="location-section">
             <Typography variant="h5" className="location-heading">
               📍 Our Location
@@ -138,7 +181,6 @@ const ContactUs = () => {
             </Box>
           </Box>
 
-          {/* Footer Tagline */}
           <Typography className="contact-tagline">
             A Home Beyond Home – Where Comfort Meets Care.
           </Typography>
