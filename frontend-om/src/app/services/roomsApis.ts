@@ -1,6 +1,7 @@
 import baseApi from "./baseApi";
 import type { ApiResponse } from "../../types/api";
 import type { Room, RoomCategory } from "../../types/room";
+import type { ContactUsRequest } from "../../types/contact";
 
 export const roomsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -10,6 +11,14 @@ export const roomsApi = baseApi.injectEndpoints({
         response.data,
       providesTags: ["Rooms"],
     }),
+
+    submitContactMessage: builder.mutation<ApiResponse<unknown>, ContactUsRequest>({
+  query: (contactData) => ({
+    url: "/contact",
+    method: "POST",
+    body: contactData,
+  }),
+}),
 
     getRoomCategoryById: builder.query<RoomCategory, number>({
       query: (id) => `/room-categories/${id}`,
@@ -36,4 +45,5 @@ export const {
   useGetRoomCategoryByIdQuery,
   useGetRoomsQuery,
   useGetRoomByIdQuery,
+  useSubmitContactMessageMutation,
 } = roomsApi;
