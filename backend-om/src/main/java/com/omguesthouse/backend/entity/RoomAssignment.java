@@ -9,8 +9,8 @@ import java.time.LocalDateTime;
 @Setter
 @Entity
 @Table(name = "room_assignments", indexes = {
-        @Index(name = "idx_room_assignment_room_status", columnList = "room_id, status"),
-        @Index(name = "idx_room_assignment_item_status", columnList = "booking_item_id, status")
+        @Index(name = "idx_room_assignment_room", columnList = "room_id"),
+        @Index(name = "idx_room_assignment_item", columnList = "booking_item_id")
 })
 public class RoomAssignment {
     @Id
@@ -25,8 +25,5 @@ public class RoomAssignment {
     @Column(nullable = false)
     private LocalDateTime assignedAt;
     private LocalDateTime releasedAt;
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private RoomAssignmentStatus status;
     public RoomAssignment() {}
 }

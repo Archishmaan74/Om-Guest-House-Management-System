@@ -10,8 +10,8 @@ import java.time.LocalDate;
 @Setter
 @Entity
 @Table(name = "booking_items", indexes = {
-        @Index(name = "idx_booking_item_dates", columnList = "check_in_date, check_out_date"),
-        @Index(name = "idx_booking_item_category", columnList = "room_category_id")
+        @Index(name = "idx_booking_item_availability",
+                columnList = "room_category_id, status, check_in_date, check_out_date")
 })
 public class BookingItem {
     @Id
@@ -31,8 +31,6 @@ public class BookingItem {
     private Integer numberOfGuests;
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal nightlyPrice;
-    @Column(nullable = false)
-    private Integer numberOfNights;
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal totalAmount;
     @Enumerated(EnumType.STRING)

@@ -5,7 +5,6 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Getter
@@ -27,8 +26,6 @@ public class Booking {
     private String contactEmail;
     @Column(nullable = false)
     private String contactPhone;
-    @Column(nullable = false, precision = 10, scale = 2)
-    private BigDecimal totalAmount;
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private BookingStatus status;
