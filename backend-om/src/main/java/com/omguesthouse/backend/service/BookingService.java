@@ -72,7 +72,7 @@ public class BookingService {
                         .orElseThrow(() -> new ResourceNotFoundException(
                                 "Room category not found: " + item.getRoomCategoryId()));
 
-                if (item.getNumberOfGuests() > category.getMaxOccupancy()) {
+                if (category.getMaxOccupancy() == null || item.getNumberOfGuests() > category.getMaxOccupancy()) {
                     throw new InvalidRequestException(
                             "Guest count exceeds the maximum occupancy for " + category.getName() + ".");
                 }
@@ -109,7 +109,7 @@ public class BookingService {
                     .orElseThrow(() -> new ResourceNotFoundException(
                             "Room category not found: " + item.getRoomCategoryId()));
 
-            BigDecimal nightlyPrice = BigDecimal.valueOf(category.getPricePerNight());
+            if (category.getPricePerNight() == null || category.getPricePerNight() < 0) {\n                throw new InvalidRequestException("Room category price is not configured.");\n            }\n            BigDecimal nightlyPrice = BigDecimal.valueOf(category.getPricePerNight());
             long nights = ChronoUnit.DAYS.between(item.getCheckInDate(), item.getCheckOutDate());
 
             BookingItem bookingItem = new BookingItem();
@@ -148,9 +148,9 @@ public class BookingService {
         LocalDate today = LocalDate.now();
         for (CreateBookingRequest.BookingItemRequest item : items) {
             if (item.getCheckInDate() == null || item.getCheckOutDate() == null
-                    || !item.getCheckInDate().isAfter(today)
+                    || item.getCheckInDate().isBefore(today)
                     || !item.getCheckOutDate().isAfter(item.getCheckInDate())) {
-                throw new InvalidRequestException("Check-in must be in the future and check-out must be after check-in.");
+                throw new InvalidRequestException("Check-in cannot be in the past and check-out must be after check-in.");
             }
             if (item.getNumberOfGuests() == null || item.getNumberOfGuests() < 1) {
                 throw new InvalidRequestException("Each room must have at least one guest.");
