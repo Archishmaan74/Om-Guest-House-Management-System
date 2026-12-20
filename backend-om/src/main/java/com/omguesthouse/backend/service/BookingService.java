@@ -111,7 +111,8 @@ public class BookingService {
 
             if (category.getPricePerNight() == null || category.getPricePerNight() < 0) {
                 throw new InvalidRequestException("Room category price is not configured.");
-            }\n            BigDecimal nightlyPrice = BigDecimal.valueOf(category.getPricePerNight());
+            }
+            BigDecimal nightlyPrice = BigDecimal.valueOf(category.getPricePerNight());
             long nights = ChronoUnit.DAYS.between(item.getCheckInDate(), item.getCheckOutDate());
 
             BookingItem bookingItem = new BookingItem();
