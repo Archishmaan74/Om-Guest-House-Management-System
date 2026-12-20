@@ -58,7 +58,7 @@ public class BookingService {
         for (CreateBookingRequest.BookingItemRequest item : request.getItems()) {
             Long categoryId = item.getRoomCategoryId();
             if (!lockedRooms.containsKey(categoryId)) {
-                lockedRooms.put(categoryId, roomRepository.findAvailableRoomsForUpdate(categoryId));
+                lockedRooms.put(categoryId, roomRepository.findByRoomCategory_IdAndAvailableTrueOrderByIdAsc(categoryId));
             }
             requestedItems.computeIfAbsent(categoryId, ignored -> new ArrayList<>()).add(item);
         }
