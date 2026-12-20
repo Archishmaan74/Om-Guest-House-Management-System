@@ -11,7 +11,11 @@ import {
 import { useState } from "react";
 
 import { ContactUsStyles } from "./ContactUsStyles";
-import { useSubmitContactMessageMutation } from "../../app/services/roomsApis";
+import { useSubmitContactMessageMutation } from "../../app/services/contactUsApi";
+import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
+import EmailOutlined from "@mui/icons-material/EmailOutlined";
+import LocationOnOutlined from "@mui/icons-material/LocationOnOutlined";
+
 const ContactUs = () => {
   const [submitContactMessage, { isLoading }] =
     useSubmitContactMessageMutation();
@@ -61,7 +65,7 @@ const ContactUs = () => {
 
           <Box className="contact-cards">
             <Paper elevation={0} className="info-card">
-              <Typography className="info-icon">☎</Typography>
+              <PhoneOutlined className="info-icon" />
               <Typography variant="h6" className="info-title">
                 Call Us
               </Typography>
@@ -69,12 +73,12 @@ const ContactUs = () => {
             </Paper>
 
             <Paper elevation={0} className="info-card">
-              <Typography className="info-icon">✉</Typography>
+              <EmailOutlined className="info-icon" />
               <Typography variant="h6" className="info-title">
                 Email Us
               </Typography>
               <Typography className="info-description">
-                sheo76@gmail.comS
+                sheo76@gmail.com
               </Typography>
             </Paper>
           </Box>
@@ -98,13 +102,12 @@ const ContactUs = () => {
 
             <Box component="form" onSubmit={handleSubmit}>
               <Box className="form-field">
-                <Typography className="field-label">Full Name</Typography>
                 <TextField
                   fullWidth
                   required
+                  label="Full Name"
                   value={fullName}
                   onChange={(event) => setFullName(event.target.value)}
-                  placeholder="Enter your name"
                   className="form-input"
                   slotProps={{
                     htmlInput: { maxLength: 100 },
@@ -113,34 +116,32 @@ const ContactUs = () => {
               </Box>
 
               <Box className="form-field">
-                <Typography className="field-label">Email Address</Typography>
                 <TextField
                   fullWidth
                   required
                   type="email"
+                  label="Email Address"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  placeholder="Enter your email"
                   className="form-input"
                   slotProps={{
-                    htmlInput: { maxLength: 100 },
+                    htmlInput: { maxLength: 150 },
                   }}
                 />
               </Box>
 
               <Box className="form-field">
-                <Typography className="field-label">Message</Typography>
                 <TextField
                   fullWidth
                   required
                   multiline
                   rows={4}
+                  label="Message"
                   value={message}
                   onChange={(event) => setMessage(event.target.value)}
-                  placeholder="Write your message..."
                   className="form-input"
                   slotProps={{
-                    htmlInput: { maxLength: 100 },
+                    htmlInput: { maxLength: 5000 },
                   }}
                 />
               </Box>
@@ -162,8 +163,13 @@ const ContactUs = () => {
           </Paper>
 
           <Box className="location-section">
-            <Typography variant="h5" className="location-heading">
-              📍 Our Location
+            <Typography
+              variant="h5"
+              className="location-heading"
+              sx={{ display: "flex", alignItems: "center", gap: 1 }}
+            >
+              <LocationOnOutlined />
+              Our Location
             </Typography>
 
             <Typography className="location-description">

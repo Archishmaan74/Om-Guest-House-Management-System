@@ -3,12 +3,12 @@ import { styled } from "@mui/material/styles";
 export const ContactUsStyles = styled("div")(({ theme }) => ({
   width: "100%",
   minWidth: 0,
-  backgroundColor: "#FAF8F5",
+  backgroundColor: theme.palette.background.default,
   padding: theme.spacing(5, 0),
 
   ".contact-container": {
-    backgroundColor: "#FCFBF9",
-    border: "1px solid #E9E0D7",
+    backgroundColor: theme.palette.background.paper,
+    border: `1px solid ${theme.palette.divider}`,
     borderRadius: "24px",
     padding: theme.spacing(4),
     boxSizing: "border-box",
@@ -16,21 +16,21 @@ export const ContactUsStyles = styled("div")(({ theme }) => ({
 
   /* Heading */
   ".section-label": {
-    color: "#8B5E3C",
+    color: theme.palette.primary.main,
     fontSize: "13px",
     fontWeight: 700,
     letterSpacing: "2px",
   },
 
   ".page-heading": {
-    color: "#8B5E3C",
+    color: theme.palette.primary.main,
     fontWeight: 700,
     fontSize: "42px",
     marginTop: theme.spacing(0.5),
   },
 
   ".intro-text": {
-    color: "#6B665F",
+    color: theme.palette.text.secondary,
     marginTop: theme.spacing(1),
     fontSize: "17px",
   },
@@ -46,37 +46,37 @@ export const ContactUsStyles = styled("div")(({ theme }) => ({
   ".info-card": {
     padding: theme.spacing(2.5),
     borderRadius: "14px",
-    backgroundColor: "#FFFFFF",
-    boxShadow: "0 2px 12px rgba(80, 55, 35, 0.05)",
+    backgroundColor: theme.palette.background.paper,
+    boxShadow: theme.shadows[1],
   },
 
   ".info-icon": {
-    color: "#8B5E3C",
+    color: theme.palette.primary.main,
     fontSize: "27px",
   },
 
   ".info-title": {
     fontWeight: 700,
     marginTop: theme.spacing(1),
-    color: "#2D2A26",
+    color: theme.palette.text.primary,
   },
 
   ".info-description": {
-    color: "#6B665F",
+    color: theme.palette.text.secondary,
   },
 
   /* Contact form */
   ".form-card": {
     padding: theme.spacing(2.5),
     borderRadius: "14px",
-    backgroundColor: "#FFFFFF",
-    boxShadow: "0 2px 12px rgba(80, 55, 35, 0.05)",
+    backgroundColor: theme.palette.background.paper,
+    boxShadow: theme.shadows[1],
     marginBottom: theme.spacing(3),
   },
 
   ".form-heading": {
     fontWeight: 700,
-    color: "#2D2A26",
+    color: theme.palette.text.primary,
     marginBottom: theme.spacing(2),
   },
 
@@ -84,41 +84,44 @@ export const ContactUsStyles = styled("div")(({ theme }) => ({
     marginBottom: theme.spacing(2),
   },
 
-  ".field-label": {
-    color: "#6B665F",
-    marginBottom: theme.spacing(1),
-  },
-
   ".form-input": {
     "& .MuiOutlinedInput-root": {
-      backgroundColor: "#F7F5F1",
+      backgroundColor: theme.palette.action.hover,
       borderRadius: "10px",
 
       "& fieldset": {
-        border: "none",
+        borderColor: theme.palette.divider,
       },
 
       "&:hover fieldset": {
-        border: "none",
+        borderColor: theme.palette.primary.main,
       },
 
       "&.Mui-focused fieldset": {
-        border: "1px solid #8B5E3C",
+        borderColor: theme.palette.primary.main,
       },
+    },
+
+    "& .MuiInputLabel-root": {
+      color: theme.palette.text.secondary,
+    },
+
+    "& .MuiInputLabel-root.Mui-focused": {
+      color: theme.palette.primary.main,
     },
   },
 
   ".submit-button": {
     padding: theme.spacing(1.5),
     borderRadius: "10px",
-    backgroundColor: "#8B5E3C",
-    color: "#FFFFFF",
+    backgroundColor: theme.palette.primary.main,
+    color: theme.palette.primary.contrastText,
     fontSize: "16px",
     fontWeight: 700,
     textTransform: "none",
 
     "&:hover": {
-      backgroundColor: "#70472D",
+      backgroundColor: theme.palette.primary.dark,
     },
   },
 
@@ -128,13 +131,13 @@ export const ContactUsStyles = styled("div")(({ theme }) => ({
   },
 
   ".location-heading": {
-    color: "#70472D",
+    color: theme.palette.primary.dark,
     fontWeight: 700,
     marginBottom: theme.spacing(0.5),
   },
 
   ".location-description": {
-    color: "#6B665F",
+    color: theme.palette.text.secondary,
     marginBottom: theme.spacing(2),
   },
 
@@ -155,7 +158,7 @@ export const ContactUsStyles = styled("div")(({ theme }) => ({
   /* Footer tagline */
   ".contact-tagline": {
     textAlign: "center",
-    color: "#8B5E3C",
+    color: theme.palette.primary.main,
     fontWeight: 700,
     fontSize: "19px",
     paddingTop: theme.spacing(1),
