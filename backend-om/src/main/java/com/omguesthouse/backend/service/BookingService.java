@@ -109,7 +109,9 @@ public class BookingService {
                     .orElseThrow(() -> new ResourceNotFoundException(
                             "Room category not found: " + item.getRoomCategoryId()));
 
-            if (category.getPricePerNight() == null || category.getPricePerNight() < 0) {\n                throw new InvalidRequestException("Room category price is not configured.");\n            }\n            BigDecimal nightlyPrice = BigDecimal.valueOf(category.getPricePerNight());
+            if (category.getPricePerNight() == null || category.getPricePerNight() < 0) {
+                throw new InvalidRequestException("Room category price is not configured.");
+            }\n            BigDecimal nightlyPrice = BigDecimal.valueOf(category.getPricePerNight());
             long nights = ChronoUnit.DAYS.between(item.getCheckInDate(), item.getCheckOutDate());
 
             BookingItem bookingItem = new BookingItem();
