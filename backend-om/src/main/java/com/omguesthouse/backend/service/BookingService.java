@@ -77,10 +77,18 @@ public class BookingService {
                             "Guest count exceeds the maximum occupancy for " + category.getName() + ".");
                 }
 
-                long alreadyReserved = bookingItemRepository.countOverlappingReservations(
-                        category.getId(), item.getCheckInDate(), item.getCheckOutDate(), now,
-                        List.of(BookingItemStatus.PENDING_PAYMENT, BookingItemStatus.CONFIRMED),
-                        BookingStatus.CONFIRMED, BookingStatus.PENDING_PAYMENT);
+                long confirmedReservations =
+                        bookingItemRepository.countByRoomCategory_IdAndStatusAndCheckInDateBeforeAndCheckOutDateAfterAndBooking_Status(
+                                category.getId(), BookingItemStatus.CONFIRMED,
+                                item.getCheckOutDate(), item.getCheckInDate(), BookingStatus.CONFIRMED);
+
+                long activeHolds =
+                        bookingItemRepository.countByRoomCategory_IdAndStatusAndCheckInDateBeforeAndCheckOutDateAfterAndBooking_StatusAndBooking_HoldExpiresAtAfter(
+                                category.getId(), BookingItemStatus.PENDING_PAYMENT,
+                                item.getCheckOutDate(), item.getCheckInDate(),
+                                BookingStatus.PENDING_PAYMENT, now);
+
+                long alreadyReserved = confirmedReservations + activeHolds;
 
                 long inRequest = categoryItems.stream()
                         .filter(other -> overlaps(item, other))
@@ -130,7 +138,7 @@ public class BookingService {
             bookingItemRepository.save(bookingItem);
         }
 
-        return getResponse(booking, bookingItemRepository.findItemsForBooking(booking.getId()));
+        return getResponse(booking, bookingItemRepository.findByBookingIdOrderByIdAsc(booking.getId()));
     }
 
     @Transactional(readOnly = true)
