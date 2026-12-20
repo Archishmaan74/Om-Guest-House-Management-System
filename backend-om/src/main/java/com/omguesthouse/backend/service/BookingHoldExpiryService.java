@@ -35,7 +35,7 @@ public class BookingHoldExpiryService {
 
         for (Booking booking : expiredBookings) {
             booking.setStatus(BookingStatus.EXPIRED);
-            List<BookingItem> items = bookingItemRepository.findItemsForBooking(booking.getId());
+            List<BookingItem> items = bookingItemRepository.findByBookingIdOrderByIdAsc(booking.getId());
             for (BookingItem item : items) {
                 item.setStatus(BookingItemStatus.EXPIRED);
             }
