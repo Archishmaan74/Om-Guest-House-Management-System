@@ -35,7 +35,7 @@ const FeaturedRooms = ({ rooms }: FeaturedRoomsProps) => {
         </Box>
 
         <Box className="rooms-grid">
-          {rooms.map((room) => (
+          {rooms.slice(0, 3).map((room) => (
             <Box className="room-card" key={room.id}>
               <Box className="room-image-placeholder">
                 <KingBedOutlinedIcon />

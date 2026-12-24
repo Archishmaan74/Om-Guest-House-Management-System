@@ -1,305 +1,277 @@
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
+import { Link } from "react-router";
 import {
   Box,
   Button,
+  Card,
+  CardActions,
+  CardContent,
   FormControl,
-  InputLabel,
   MenuItem,
   Select,
-  Slider,
+  ToggleButton,
+  ToggleButtonGroup,
   Typography,
 } from "@mui/material";
-import FilterAltOutlinedIcon from "@mui/icons-material/FilterAltOutlined";
+import AcUnitOutlinedIcon from "@mui/icons-material/AcUnitOutlined";
+import ArrowForwardOutlinedIcon from "@mui/icons-material/ArrowForwardOutlined";
+import BathtubOutlinedIcon from "@mui/icons-material/BathtubOutlined";
+import KingBedOutlinedIcon from "@mui/icons-material/KingBedOutlined";
+import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
+import { useGetRoomCategoriesQuery } from "../../app/services/roomsApis";
+import { useGetMediaQuery } from "../../app/services/mediaApis";
 import {
-  useGetRoomsQuery,
-  useGetRoomCategoriesQuery,
-} from "../../app/services/roomsApis";
-import RoomCard from "../../components/Rooms/RoomCard/RoomCard";
+  BathroomType,
+  RoomFilter,
+  RoomSortOption,
+} from "../../constants/om.constants";
 import Loader from "../../components/Loader/Loader";
 import RoomsStyles from "./RoomsStyles";
-import type { RoomFilters } from "../../types/room";
-
-const createDefaultFilters = (minimumPrice: number, maximumPrice: number): RoomFilters => ({
-  category: "all",
-  occupancy: "all",
-  airConditioned: "all",
-  bathroomType: "all",
-  priceRange: [minimumPrice, maximumPrice],
-});
+import Spacer from "../../styledUtils/Spacer";
 
 const Rooms = () => {
-  const { data: rooms = [], isLoading } = useGetRoomsQuery();
-  const { data: categories = [] } = useGetRoomCategoriesQuery();
+  const {
+    data: categories = [],
+    isLoading: isCategoriesLoading,
+    isError,
+  } = useGetRoomCategoriesQuery();
 
-  const roomPrices = rooms.map((room) => room.roomCategory.pricePerNight);
-  let minimumPrice = 0;
-  let maximumPrice = 0;
+  const { data: media = [], isLoading: isMediaLoading } =
+    useGetMediaQuery("ROOMS");
 
-  if (roomPrices.length > 0) {
-    minimumPrice = Math.min(...roomPrices);
-    maximumPrice = Math.max(...roomPrices);
-  }
+  const heroImage = media[0]?.secureUrl;
 
-  const [filters, setFilters] = useState<RoomFilters>(() =>
-    createDefaultFilters(minimumPrice, maximumPrice),
+  const [activeFilters, setActiveFilters] = useState<RoomFilter[]>([]);
+  const [sortBy, setSortBy] = useState<RoomSortOption>(
+    RoomSortOption.PRICE_LOW,
   );
-  const [appliedFilters, setAppliedFilters] = useState<RoomFilters>(() =>
-    createDefaultFilters(minimumPrice, maximumPrice),
-  );
-  const [sortBy, setSortBy] = useState("roomNumber");
 
-  useEffect(() => {
-    const priceRange = [minimumPrice, maximumPrice];
-    setFilters((current) => ({ ...current, priceRange }));
-    setAppliedFilters((current) => ({ ...current, priceRange }));
-  }, [minimumPrice, maximumPrice]);
+  const filteredCategories = useMemo(() => {
+    return categories
+      .filter((category) => {
+        const hasACFilter = activeFilters.includes(RoomFilter.AC);
+        const hasNonACFilter = activeFilters.includes(RoomFilter.NON_AC);
 
-  const updateFilter = (key: keyof RoomFilters, value: string | number[]) => {
-    setFilters((current) => ({ ...current, [key]: value }));
-  };
+        const matchesAirConditioning =
+          (!hasACFilter && !hasNonACFilter) ||
+          (hasACFilter && category.airConditioned) ||
+          (hasNonACFilter && !category.airConditioned);
 
-  const clearFilters = () => {
-    const defaultFilters = createDefaultFilters(minimumPrice, maximumPrice);
-    setFilters(defaultFilters);
-    setAppliedFilters(defaultFilters);
-  };
+        const hasAttachedFilter = activeFilters.includes(RoomFilter.ATTACHED);
+        const hasCommonFilter = activeFilters.includes(RoomFilter.COMMON);
 
-  const filteredRooms = rooms
-    .filter((room) => {
-      const categoryMatches =
-        appliedFilters.category === "all" ||
-        String(room.roomCategory.id) === appliedFilters.category;
-      const occupancyMatches =
-        appliedFilters.occupancy === "all" ||
-        room.roomCategory.maxOccupancy >= Number(appliedFilters.occupancy);
-      const airConditioningMatches =
-        appliedFilters.airConditioned === "all" ||
-        String(room.roomCategory.airConditioned) === appliedFilters.airConditioned;
-      const bathroomMatches =
-        appliedFilters.bathroomType === "all" ||
-        room.roomCategory.bathroomType === appliedFilters.bathroomType;
-      const price = room.roomCategory.pricePerNight;
-      const priceMatches =
-        price >= appliedFilters.priceRange[0] &&
-        price <= appliedFilters.priceRange[1];
+        const matchesBathroom =
+          (!hasAttachedFilter && !hasCommonFilter) ||
+          (hasAttachedFilter &&
+            category.bathroomType === BathroomType.ATTACHED) ||
+          (hasCommonFilter && category.bathroomType === BathroomType.COMMON);
 
-      return (
-        categoryMatches &&
-        occupancyMatches &&
-        airConditioningMatches &&
-        bathroomMatches &&
-        priceMatches
-      );
-    })
-    .sort((firstRoom, secondRoom) => {
-      const firstPrice = firstRoom.roomCategory.pricePerNight;
-      const secondPrice = secondRoom.roomCategory.pricePerNight;
+        return matchesAirConditioning && matchesBathroom;
+      })
+      .sort((first, second) => {
+        if (sortBy === RoomSortOption.PRICE_HIGH) {
+          return second.pricePerNight - first.pricePerNight;
+        }
 
-      if (sortBy === "priceLow") {
-        return firstPrice - secondPrice;
-      }
+        if (sortBy === RoomSortOption.NAME) {
+          return first.name.localeCompare(second.name);
+        }
 
-      if (sortBy === "priceHigh") {
-        return secondPrice - firstPrice;
-      }
+        return first.pricePerNight - second.pricePerNight;
+      });
+  }, [categories, activeFilters, sortBy]);
 
-      if (sortBy === "roomNumberDesc") {
-        return secondRoom.roomNumber.localeCompare(
-          firstRoom.roomNumber,
-          undefined,
-          { numeric: true },
-        );
-      }
-
-      return firstRoom.roomNumber.localeCompare(
-        secondRoom.roomNumber,
-        undefined,
-        { numeric: true },
-      );
-    });
-
-  if (isLoading) {
+  if (isCategoriesLoading || isMediaLoading) {
     return <Loader />;
   }
 
-  let firstDisplayedRoom = 0;
-  if (filteredRooms.length > 0) {
-    firstDisplayedRoom = 1;
+  if (isError) {
+    return (
+      <Typography color="error" align="center">
+        Unable to load room categories. Please try again later.
+      </Typography>
+    );
   }
 
-  const bathroomTypes = [
-    ...new Set(categories.map((category) => category.bathroomType)),
-  ];
-  const sliderMaximum = Math.max(maximumPrice, minimumPrice + 1);
-
   return (
-    <RoomsStyles>
-      <Box component="section" className="rooms-page">
-        <Box className="page-heading">
-          <Typography variant="h4">Explore Our Rooms</Typography>
-          <Typography variant="body1" className="section-description">
-            Browse all {rooms.length} well-maintained rooms at OM Guest House.
-            Find the perfect room for your stay.
-          </Typography>
+    <RoomsStyles heroImage={heroImage}>
+      <Box component="main" className="rooms-page">
+        <Box component="section" className="rooms-hero">
+          <Box className="hero-content">
+            <Typography className="hero-eyebrow">OUR ROOMS</Typography>
+
+            <Typography variant="h3" className="hero-title">
+              Find Your Perfect Stay
+            </Typography>
+
+            <Typography className="hero-description">
+              Choose from our well-maintained room categories, designed for
+              comfort, convenience, and a relaxing experience in Varanasi.
+            </Typography>
+          </Box>
+
+          <Box className="hero-art" />
         </Box>
 
-        <Box className="rooms-content">
-          <Box component="aside" className="filters-panel">
-            <Box className="filters-heading">
-              <FilterAltOutlinedIcon />
-              <Typography variant="h6">Filter Rooms</Typography>
+        <Spacer height={3} heightMd={3} />
+
+        <Box component="section" className="room-catalogue">
+          <Box className="catalogue-heading">
+            <Typography variant="h4">Explore Our Rooms</Typography>
+
+            <Typography color="text.secondary">
+              {categories.length} room categories available for your stay
+            </Typography>
+          </Box>
+
+          <Box className="catalogue-toolbar">
+            <Box className="filter-controls">
+              <ToggleButton
+                value={RoomFilter.ALL}
+                selected={activeFilters.length === 0}
+                onClick={() => setActiveFilters([])}
+                aria-label="Show all room categories"
+                className="all-rooms-button"
+              >
+                All Rooms
+              </ToggleButton>
+
+              <ToggleButtonGroup
+                value={activeFilters}
+                onChange={(_, values: RoomFilter[]) => {
+                  setActiveFilters(values);
+                }}
+                aria-label="Filter room categories"
+                className="filter-buttons"
+              >
+                <ToggleButton value={RoomFilter.AC}>
+                  <AcUnitOutlinedIcon />
+                  AC Rooms
+                </ToggleButton>
+
+                <ToggleButton value={RoomFilter.NON_AC}>
+                  Non-AC Rooms
+                </ToggleButton>
+
+                <ToggleButton value={RoomFilter.ATTACHED}>
+                  <BathtubOutlinedIcon />
+                  Attached Bathroom
+                </ToggleButton>
+
+                <ToggleButton value={RoomFilter.COMMON}>
+                  <BathtubOutlinedIcon />
+                  Common Washroom
+                </ToggleButton>
+              </ToggleButtonGroup>
             </Box>
 
-            <Box className="filter-fields">
-              <FormControl fullWidth size="small">
-                <InputLabel id="room-category-label">Room Category</InputLabel>
-                <Select
-                  labelId="room-category-label"
-                  value={filters.category}
-                  label="Room Category"
-                  onChange={(event) =>
-                    updateFilter("category", event.target.value)
-                  }
-                >
-                  <MenuItem value="all">All Categories</MenuItem>
-                  {categories.map((category) => (
-                    <MenuItem key={category.id} value={String(category.id)}>
-                      {category.name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-
-              <FormControl fullWidth size="small">
-                <InputLabel id="room-occupancy-label">Occupancy</InputLabel>
-                <Select
-                  labelId="room-occupancy-label"
-                  value={filters.occupancy}
-                  label="Occupancy"
-                  onChange={(event) =>
-                    updateFilter("occupancy", event.target.value)
-                  }
-                >
-                  <MenuItem value="all">Any Guests</MenuItem>
-                  {[1, 2, 3, 4, 5, 6].map((guests) => (
-                    <MenuItem key={guests} value={String(guests)}>
-                      {guests}+ Guests
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-
-              <FormControl fullWidth size="small">
-                <InputLabel id="room-ac-label">AC (Air Conditioned)</InputLabel>
-                <Select
-                  labelId="room-ac-label"
-                  value={filters.airConditioned}
-                  label="AC (Air Conditioned)"
-                  onChange={(event) =>
-                    updateFilter("airConditioned", event.target.value)
-                  }
-                >
-                  <MenuItem value="all">All Rooms</MenuItem>
-                  <MenuItem value="true">AC Only</MenuItem>
-                  <MenuItem value="false">Non-AC</MenuItem>
-                </Select>
-              </FormControl>
-
-              <FormControl fullWidth size="small">
-                <InputLabel id="room-bathroom-label">Bathroom Type</InputLabel>
-                <Select
-                  labelId="room-bathroom-label"
-                  value={filters.bathroomType}
-                  label="Bathroom Type"
-                  onChange={(event) =>
-                    updateFilter("bathroomType", event.target.value)
-                  }
-                >
-                  <MenuItem value="all">Any Bathroom</MenuItem>
-                  {bathroomTypes.map((bathroom) => (
-                    <MenuItem key={bathroom} value={bathroom}>
-                      {bathroom}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-
-              <Box className="price-filter">
-                <Typography variant="subtitle2">Price Range</Typography>
-                <Typography variant="body2" className="price-range-label">
-                  ₹{filters.priceRange[0].toLocaleString("en-IN")} – ₹
-                  {filters.priceRange[1].toLocaleString("en-IN")} / night
-                </Typography>
-                <Slider
-                  value={filters.priceRange}
-                  min={minimumPrice}
-                  max={sliderMaximum}
-                  onChange={(_, value) =>
-                    updateFilter("priceRange", value as number[])
-                  }
-                  valueLabelDisplay="auto"
-                  disableSwap
-                />
-                <Box className="price-range-values">
-                  <Typography variant="caption">
-                    ₹{minimumPrice.toLocaleString("en-IN")}
-                  </Typography>
-                  <Typography variant="caption">
-                    ₹{maximumPrice.toLocaleString("en-IN")}
-                  </Typography>
-                </Box>
-              </Box>
-
-              <Button
-                variant="contained"
-                startIcon={<FilterAltOutlinedIcon />}
-                onClick={() => setAppliedFilters(filters)}
-                fullWidth
+            <FormControl size="small" className="sort-control">
+              <Select
+                value={sortBy}
+                onChange={(event) =>
+                  setSortBy(event.target.value as RoomSortOption)
+                }
+                inputProps={{ "aria-label": "Sort room categories" }}
               >
-                Apply Filters
-              </Button>
-              <Button variant="outlined" onClick={clearFilters} fullWidth>
+                <MenuItem value={RoomSortOption.PRICE_LOW}>
+                  Price: Low to High
+                </MenuItem>
+
+                <MenuItem value={RoomSortOption.PRICE_HIGH}>
+                  Price: High to Low
+                </MenuItem>
+
+                <MenuItem value={RoomSortOption.NAME}>Name</MenuItem>
+              </Select>
+            </FormControl>
+          </Box>
+
+          {filteredCategories.length > 0 ? (
+            <Box className="rooms-grid">
+              {filteredCategories.map((category) => (
+                <Card className="room-card" key={category.id}>
+                  <Box className="room-image-placeholder">
+                    <KingBedOutlinedIcon />
+                  </Box>
+
+                  <Box className="room-card-content">
+                    <CardContent>
+                      <Typography variant="h6" className="room-name">
+                        {category.name}
+                      </Typography>
+
+                      <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        className="room-description"
+                      >
+                        {category.description}
+                      </Typography>
+
+                      <Box className="room-details">
+                        <Box className="room-detail">
+                          <PersonOutlineOutlinedIcon />
+                          <Typography variant="body2">
+                            {category.maxOccupancy}{" "}
+                            {category.maxOccupancy === 1 ? "Guest" : "Guests"}
+                          </Typography>
+                        </Box>
+
+                        {category.airConditioned && (
+                          <Box className="room-detail">
+                            <AcUnitOutlinedIcon />
+                            <Typography variant="body2">AC</Typography>
+                          </Box>
+                        )}
+
+                        <Box className="room-detail">
+                          <BathtubOutlinedIcon />
+                          <Typography variant="body2">
+                            {category.bathroomType}
+                          </Typography>
+                        </Box>
+                      </Box>
+                    </CardContent>
+
+                    <CardActions className="room-card-actions">
+                      <Box className="room-price">
+                        <Typography variant="h6">
+                          ₹{category.pricePerNight.toLocaleString("en-IN")}
+                        </Typography>
+
+                        <Typography variant="caption" color="text.secondary">
+                          per night
+                        </Typography>
+                      </Box>
+
+                      <Button
+                        component={Link}
+                        to={`/booking?categoryId=${category.id}`}
+                        variant="contained"
+                        endIcon={<ArrowForwardOutlinedIcon />}
+                      >
+                        Book Now
+                      </Button>
+                    </CardActions>
+                  </Box>
+                </Card>
+              ))}
+            </Box>
+          ) : (
+            <Box className="empty-state">
+              <KingBedOutlinedIcon />
+
+              <Typography variant="h6">No room categories found</Typography>
+
+              <Typography color="text.secondary">
+                Try selecting a different filter.
+              </Typography>
+
+              <Button variant="outlined" onClick={() => setActiveFilters([])}>
                 Clear Filters
               </Button>
             </Box>
-          </Box>
-
-          <Box className="room-results">
-            <Box className="results-toolbar">
-              <Typography variant="body2">
-                Showing {firstDisplayedRoom} – {filteredRooms.length} of{" "}
-                {rooms.length} rooms
-              </Typography>
-              <FormControl size="small" className="sort-control">
-                <InputLabel id="room-sort-label">Sort by</InputLabel>
-                <Select
-                  labelId="room-sort-label"
-                  value={sortBy}
-                  label="Sort by"
-                  onChange={(event) => setSortBy(event.target.value)}
-                >
-                  <MenuItem value="roomNumber">Room Number (A – Z)</MenuItem>
-                  <MenuItem value="roomNumberDesc">Room Number (Z – A)</MenuItem>
-                  <MenuItem value="priceLow">Price (Low to High)</MenuItem>
-                  <MenuItem value="priceHigh">Price (High to Low)</MenuItem>
-                </Select>
-              </FormControl>
-            </Box>
-
-            {filteredRooms.length > 0 && (
-              <Box className="rooms-list">
-                {filteredRooms.map((room) => (
-                  <RoomCard key={room.id} room={room} />
-                ))}
-              </Box>
-            )}
-
-            {filteredRooms.length === 0 && (
-              <Typography className="empty-message">
-                No rooms match the selected filters.
-              </Typography>
-            )}
-          </Box>
+          )}
         </Box>
       </Box>
     </RoomsStyles>
