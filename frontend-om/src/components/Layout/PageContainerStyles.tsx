@@ -2,6 +2,7 @@ import { styled } from "@mui/material/styles";
 import { Container } from "@mui/material";
 
 export const StyledPageContainer = styled(Container)(({ theme }) => ({
+  width: "90%",
   paddingLeft: theme.spacing(2),
   paddingRight: theme.spacing(2),
   paddingTop: theme.spacing(2),
