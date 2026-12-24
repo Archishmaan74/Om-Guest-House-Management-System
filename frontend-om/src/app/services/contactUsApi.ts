@@ -1,11 +1,14 @@
 import baseApi from "./baseApi";
 import type { ApiResponse } from "../../types/api";
-import type { ContactUsRequest } from "../../types/contact";
+import type {
+  ContactUsRequest,
+  ContactUsResponse,
+} from "../../types/contact";
 
 export const contactUsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     submitContactMessage: builder.mutation<
-      ApiResponse<unknown>,
+      ApiResponse<ContactUsResponse>,
       ContactUsRequest
     >({
       query: (contactData) => ({
