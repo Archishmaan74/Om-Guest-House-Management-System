@@ -6,7 +6,7 @@ interface PageContainerProps {
 }
 
 const PageContainer = ({ children }: PageContainerProps) => {
-  return <StyledPageContainer maxWidth="xl">{children}</StyledPageContainer>;
+  return <StyledPageContainer maxWidth={false}>{children}</StyledPageContainer>;
 };
 
 export default PageContainer;
