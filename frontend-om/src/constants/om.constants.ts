@@ -1,3 +1,7 @@
+export const AppConstants = {
+  EMPTY_STRING: "" as string,
+} as const;
+
 export const RoomFilter = {
   ALL: "all",
   AC: "ac",

@@ -18,10 +18,15 @@ const Home = () => {
 
   const { data: rooms = [], isLoading: isRoomsLoading } =
     useGetRoomCategoriesQuery();
+
+  if (isMediaLoading || isRoomsLoading) {
+    return <Loader />;
+  }
+
   return (
     <HomeStyles>
       <main>
-        {isMediaLoading ? <Loader /> : <HeroSection media={media} />}
+        <HeroSection media={media} />
 
         <Spacer height={2} heightMd={2} />
 
@@ -29,7 +34,7 @@ const Home = () => {
 
         <Spacer height={3} heightMd={3} />
 
-        {isRoomsLoading ? <Loader /> : <FeaturedRooms rooms={rooms} />}
+        <FeaturedRooms rooms={rooms} />
 
         <Spacer height={3} heightMd={3} />
 

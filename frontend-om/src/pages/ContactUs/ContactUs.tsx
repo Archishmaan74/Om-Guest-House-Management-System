@@ -12,26 +12,28 @@ import { useState } from "react";
 
 import { ContactUsStyles } from "./ContactUsStyles";
 import { useSubmitContactMessageMutation } from "../../app/services/contactUsApi";
+import { AppConstants } from "../../constants/om.constants";
 import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
 import EmailOutlined from "@mui/icons-material/EmailOutlined";
 import LocationOnOutlined from "@mui/icons-material/LocationOnOutlined";
+import Loader from "../../components/Loader/Loader";
 
 const ContactUs = () => {
   const [submitContactMessage, { isLoading }] =
     useSubmitContactMessageMutation();
 
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
+  const [fullName, setFullName] = useState(AppConstants.EMPTY_STRING);
+  const [email, setEmail] = useState(AppConstants.EMPTY_STRING);
+  const [message, setMessage] = useState(AppConstants.EMPTY_STRING);
 
-  const [successMessage, setSuccessMessage] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState(
+    AppConstants.EMPTY_STRING,
+  );
+  const [errorMessage, setErrorMessage] = useState(AppConstants.EMPTY_STRING);
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    setSuccessMessage("");
-    setErrorMessage("");
+  const handleSubmit = async () => {
+    setSuccessMessage(AppConstants.EMPTY_STRING);
+    setErrorMessage(AppConstants.EMPTY_STRING);
 
     try {
       await submitContactMessage({
@@ -42,19 +44,23 @@ const ContactUs = () => {
 
       setSuccessMessage("Your message has been submitted successfully!");
 
-      setFullName("");
-      setEmail("");
-      setMessage("");
+      setFullName(AppConstants.EMPTY_STRING);
+      setEmail(AppConstants.EMPTY_STRING);
+      setMessage(AppConstants.EMPTY_STRING);
     } catch {
       setErrorMessage("Unable to submit your message. Please try again later.");
     }
   };
 
+  if (isLoading) {
+    return <Loader />;
+  }
+
   return (
     <ContactUsStyles>
       <Container maxWidth="lg">
         <Box className="contact-container">
-          <Box sx={{ mb: 3 }}>
+          <Box className="contact-header">
             <Typography className="section-label">CONTACT US</Typography>
             <Typography className="page-heading">Get in Touch</Typography>
             <Typography className="intro-text">
@@ -89,18 +95,23 @@ const ContactUs = () => {
             </Typography>
 
             {successMessage && (
-              <Alert severity="success" sx={{ mb: 2 }}>
+              <Alert severity="success" className="form-alert">
                 {successMessage}
               </Alert>
             )}
 
             {errorMessage && (
-              <Alert severity="error" sx={{ mb: 2 }}>
+              <Alert severity="error" className="form-alert">
                 {errorMessage}
               </Alert>
             )}
 
-            <Box component="form" onSubmit={handleSubmit}>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                handleSubmit();
+              }}
+            >
               <Box className="form-field">
                 <TextField
                   fullWidth
@@ -159,15 +170,11 @@ const ContactUs = () => {
                   "Send Message"
                 )}
               </Button>
-            </Box>
+            </form>
           </Paper>
 
           <Box className="location-section">
-            <Typography
-              variant="h5"
-              className="location-heading"
-              sx={{ display: "flex", alignItems: "center", gap: 1 }}
-            >
+            <Typography variant="h5" className="location-heading">
               <LocationOnOutlined />
               Our Location
             </Typography>
