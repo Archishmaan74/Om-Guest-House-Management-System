@@ -14,7 +14,10 @@ export const ContactUsStyles = styled("div")(({ theme }) => ({
     boxSizing: "border-box",
   },
 
-  /* Heading */
+  ".contact-header": {
+    marginBottom: theme.spacing(3),
+  },
+
   ".section-label": {
     color: theme.palette.primary.main,
     fontSize: "13px",
@@ -35,10 +38,9 @@ export const ContactUsStyles = styled("div")(({ theme }) => ({
     fontSize: "17px",
   },
 
-  /* Contact information cards */
   ".contact-cards": {
     display: "grid",
-    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+    gridTemplateColumns: "1fr 1fr",
     gap: theme.spacing(2),
     marginBottom: theme.spacing(3),
   },
@@ -65,7 +67,6 @@ export const ContactUsStyles = styled("div")(({ theme }) => ({
     color: theme.palette.text.secondary,
   },
 
-  /* Contact form */
   ".form-card": {
     padding: theme.spacing(2.5),
     borderRadius: "14px",
@@ -77,6 +78,10 @@ export const ContactUsStyles = styled("div")(({ theme }) => ({
   ".form-heading": {
     fontWeight: 700,
     color: theme.palette.text.primary,
+    marginBottom: theme.spacing(2),
+  },
+
+  ".form-alert": {
     marginBottom: theme.spacing(2),
   },
 
@@ -125,12 +130,14 @@ export const ContactUsStyles = styled("div")(({ theme }) => ({
     },
   },
 
-  /* Google Maps */
   ".location-section": {
     marginBottom: theme.spacing(3),
   },
 
   ".location-heading": {
+    display: "flex",
+    alignItems: "center",
+    gap: theme.spacing(1),
     color: theme.palette.primary.dark,
     fontWeight: 700,
     marginBottom: theme.spacing(0.5),
@@ -155,7 +162,6 @@ export const ContactUsStyles = styled("div")(({ theme }) => ({
     },
   },
 
-  /* Footer tagline */
   ".contact-tagline": {
     textAlign: "center",
     color: theme.palette.primary.main,
@@ -164,7 +170,6 @@ export const ContactUsStyles = styled("div")(({ theme }) => ({
     paddingTop: theme.spacing(1),
   },
 
-  /* Responsive design */
   [theme.breakpoints.down("md")]: {
     ".contact-container": {
       padding: theme.spacing(3),
