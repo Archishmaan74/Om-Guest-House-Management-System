@@ -18,4 +18,7 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
     @Override
     @EntityGraph(attributePaths = {"roomCategory", "amenities"})
     Optional<Room> findById(Long id);
+
+    long countByRoomCategoryId(Long roomCategoryId);
+    long countByRoomCategoryIdAndAvailableTrue(Long roomCategoryId);
 }
