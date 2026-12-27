@@ -27,3 +27,5 @@ export const RoomSortOption = {
 
 export type RoomSortOption =
   (typeof RoomSortOption)[keyof typeof RoomSortOption];
+
+export const DATE_FORMAT = "YYYY-MM-DD";

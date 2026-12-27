@@ -1,7 +1,6 @@
 import baseApi from "./baseApi";
 import type { ApiResponse } from "../../types/api";
-import type { Room, RoomCategory } from "../../types/room";
-
+import type { Room, RoomAvailability, RoomCategory } from "../../types/room";
 
 export const roomsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -11,8 +10,6 @@ export const roomsApi = baseApi.injectEndpoints({
         response.data,
       providesTags: ["Rooms"],
     }),
-
-
 
     getRoomCategoryById: builder.query<RoomCategory, number>({
       query: (id) => `/room-categories/${id}`,
@@ -31,6 +28,26 @@ export const roomsApi = baseApi.injectEndpoints({
       transformResponse: (response: ApiResponse<Room>) => response.data,
       providesTags: ["Rooms"],
     }),
+
+    getRoomAvailability: builder.query<
+      RoomAvailability,
+      {
+        roomCategoryId: number;
+        checkInDate: string;
+        checkOutDate: string;
+      }
+    >({
+      query: ({ roomCategoryId, checkInDate, checkOutDate }) => ({
+        url: "/bookings/availability",
+        params: {
+          roomCategoryId,
+          checkInDate,
+          checkOutDate,
+        },
+      }),
+      transformResponse: (response: ApiResponse<RoomAvailability>) =>
+        response.data,
+    }),
   }),
 });
 
@@ -39,4 +56,5 @@ export const {
   useGetRoomCategoryByIdQuery,
   useGetRoomsQuery,
   useGetRoomByIdQuery,
+  useGetRoomAvailabilityQuery,
 } = roomsApi;
