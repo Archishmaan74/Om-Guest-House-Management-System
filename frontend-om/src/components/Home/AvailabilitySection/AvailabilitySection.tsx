@@ -5,7 +5,7 @@ import dayjs, { type Dayjs } from "dayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import { DATE_FORMAT } from "../../../constants/om.constants";
+import { DATE_FORMAT, RoomType } from "../../../constants/om.constants";
 import { isValidDateRange } from "../../../utils/dateUtils";
 import AvailabilitySectionStyles from "./AvailabilitySectionStyles";
 
@@ -14,6 +14,7 @@ const AvailabilitySection = () => {
 
   const [checkInDate, setCheckInDate] = useState<Dayjs | null>(null);
   const [checkOutDate, setCheckOutDate] = useState<Dayjs | null>(null);
+  const [roomType, setRoomType] = useState<RoomType>(RoomType.ALL);
 
   const handleCheckInChange = (date: Dayjs | null) => {
     setCheckInDate(date);
@@ -40,6 +41,7 @@ const AvailabilitySection = () => {
 
     searchParams.set("checkInDate", checkInDate.format(DATE_FORMAT));
     searchParams.set("checkOutDate", checkOutDate.format(DATE_FORMAT));
+    searchParams.set("roomType", roomType);
 
     navigate(`/rooms?${searchParams.toString()}`);
   };
@@ -91,12 +93,14 @@ const AvailabilitySection = () => {
               label="Room Type (Optional)"
               name="roomType"
               select
-              defaultValue="all"
+              value={roomType}
+              onChange={(event) => setRoomType(event.target.value as RoomType)}
             >
-              <MenuItem value="all">All Room Types</MenuItem>
-              <MenuItem value="standard">Standard</MenuItem>
-              <MenuItem value="ac">AC Room</MenuItem>
-              <MenuItem value="deluxe">Deluxe</MenuItem>
+              <MenuItem value={RoomType.ALL}>All Rooms</MenuItem>
+              <MenuItem value={RoomType.AC}>AC Rooms</MenuItem>
+              <MenuItem value={RoomType.NON_AC}>Non-AC Rooms</MenuItem>
+              <MenuItem value={RoomType.ATTACHED}>Attached Bathroom</MenuItem>
+              <MenuItem value={RoomType.COMMON}>Common Washroom</MenuItem>
             </TextField>
 
             <Button

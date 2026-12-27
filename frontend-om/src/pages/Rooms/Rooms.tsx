@@ -19,6 +19,7 @@ import {
   BathroomType,
   RoomFilter,
   RoomSortOption,
+  RoomType,
 } from "../../constants/om.constants";
 import RoomCategoryCard from "../../components/Rooms/RoomCategoryCard/RoomCategoryCard";
 import Loader from "../../components/Loader/Loader";
@@ -31,6 +32,7 @@ const Rooms = () => {
 
   const checkInDate = searchParams.get("checkInDate");
   const checkOutDate = searchParams.get("checkOutDate");
+  const roomType = searchParams.get("roomType") ?? RoomType.ALL;
 
   const hasValidDateRange = isValidDateRange(checkInDate, checkOutDate);
 
@@ -45,7 +47,26 @@ const Rooms = () => {
 
   const heroImage = media[0]?.secureUrl;
 
-  const [activeFilters, setActiveFilters] = useState<RoomFilter[]>([]);
+  const [activeFilters, setActiveFilters] = useState<RoomFilter[]>(() => {
+    if (roomType === RoomType.AC) {
+      return [RoomFilter.AC];
+    }
+
+    if (roomType === RoomType.NON_AC) {
+      return [RoomFilter.NON_AC];
+    }
+
+    if (roomType === RoomType.ATTACHED) {
+      return [RoomFilter.ATTACHED];
+    }
+
+    if (roomType === RoomType.COMMON) {
+      return [RoomFilter.COMMON];
+    }
+
+    return [];
+  });
+
   const [sortBy, setSortBy] = useState<RoomSortOption>(
     RoomSortOption.PRICE_LOW,
   );
