@@ -46,7 +46,7 @@ const RoomCategoryCard = ({
   );
 
   const isCheckingAvailability = isLoading || isFetching;
-  const isUnavailable = true;
+  const isUnavailable = availability?.availableRooms === 0;
 
   let availabilityMessage = AppConstants.EMPTY_STRING;
 
