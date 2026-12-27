@@ -27,3 +27,15 @@ export const RoomSortOption = {
 
 export type RoomSortOption =
   (typeof RoomSortOption)[keyof typeof RoomSortOption];
+
+export const DATE_FORMAT = "YYYY-MM-DD";
+
+export const RoomType = {
+  ALL: "all",
+  AC: "ac",
+  NON_AC: "nonAc",
+  ATTACHED: "attached",
+  COMMON: "common",
+} as const;
+
+export type RoomType = (typeof RoomType)[keyof typeof RoomType];

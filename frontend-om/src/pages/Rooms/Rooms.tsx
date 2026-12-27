@@ -1,11 +1,8 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router";
+import { useSearchParams } from "react-router";
 import {
   Box,
   Button,
-  Card,
-  CardActions,
-  CardContent,
   FormControl,
   MenuItem,
   Select,
@@ -14,22 +11,31 @@ import {
   Typography,
 } from "@mui/material";
 import AcUnitOutlinedIcon from "@mui/icons-material/AcUnitOutlined";
-import ArrowForwardOutlinedIcon from "@mui/icons-material/ArrowForwardOutlined";
 import BathtubOutlinedIcon from "@mui/icons-material/BathtubOutlined";
 import KingBedOutlinedIcon from "@mui/icons-material/KingBedOutlined";
-import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import { useGetRoomCategoriesQuery } from "../../app/services/roomsApis";
 import { useGetMediaQuery } from "../../app/services/mediaApis";
 import {
   BathroomType,
   RoomFilter,
   RoomSortOption,
+  RoomType,
 } from "../../constants/om.constants";
+import RoomCategoryCard from "../../components/Rooms/RoomCategoryCard/RoomCategoryCard";
 import Loader from "../../components/Loader/Loader";
 import RoomsStyles from "./RoomsStyles";
 import Spacer from "../../styledUtils/Spacer";
+import { isValidDateRange } from "../../utils/dateUtils";
 
 const Rooms = () => {
+  const [searchParams] = useSearchParams();
+
+  const checkInDate = searchParams.get("checkInDate");
+  const checkOutDate = searchParams.get("checkOutDate");
+  const roomType = searchParams.get("roomType") ?? RoomType.ALL;
+
+  const hasValidDateRange = isValidDateRange(checkInDate, checkOutDate);
+
   const {
     data: categories = [],
     isLoading: isCategoriesLoading,
@@ -41,7 +47,26 @@ const Rooms = () => {
 
   const heroImage = media[0]?.secureUrl;
 
-  const [activeFilters, setActiveFilters] = useState<RoomFilter[]>([]);
+  const [activeFilters, setActiveFilters] = useState<RoomFilter[]>(() => {
+    if (roomType === RoomType.AC) {
+      return [RoomFilter.AC];
+    }
+
+    if (roomType === RoomType.NON_AC) {
+      return [RoomFilter.NON_AC];
+    }
+
+    if (roomType === RoomType.ATTACHED) {
+      return [RoomFilter.ATTACHED];
+    }
+
+    if (roomType === RoomType.COMMON) {
+      return [RoomFilter.COMMON];
+    }
+
+    return [];
+  });
+
   const [sortBy, setSortBy] = useState<RoomSortOption>(
     RoomSortOption.PRICE_LOW,
   );
@@ -189,72 +214,13 @@ const Rooms = () => {
           {filteredCategories.length > 0 ? (
             <Box className="rooms-grid">
               {filteredCategories.map((category) => (
-                <Card className="room-card" key={category.id}>
-                  <Box className="room-image-placeholder">
-                    <KingBedOutlinedIcon />
-                  </Box>
-
-                  <Box className="room-card-content">
-                    <CardContent>
-                      <Typography variant="h6" className="room-name">
-                        {category.name}
-                      </Typography>
-
-                      <Typography
-                        variant="body2"
-                        color="text.secondary"
-                        className="room-description"
-                      >
-                        {category.description}
-                      </Typography>
-
-                      <Box className="room-details">
-                        <Box className="room-detail">
-                          <PersonOutlineOutlinedIcon />
-                          <Typography variant="body2">
-                            {category.maxOccupancy}{" "}
-                            {category.maxOccupancy === 1 ? "Guest" : "Guests"}
-                          </Typography>
-                        </Box>
-
-                        {category.airConditioned && (
-                          <Box className="room-detail">
-                            <AcUnitOutlinedIcon />
-                            <Typography variant="body2">AC</Typography>
-                          </Box>
-                        )}
-
-                        <Box className="room-detail">
-                          <BathtubOutlinedIcon />
-                          <Typography variant="body2">
-                            {category.bathroomType}
-                          </Typography>
-                        </Box>
-                      </Box>
-                    </CardContent>
-
-                    <CardActions className="room-card-actions">
-                      <Box className="room-price">
-                        <Typography variant="h6">
-                          ₹{category.pricePerNight.toLocaleString("en-IN")}
-                        </Typography>
-
-                        <Typography variant="caption" color="text.secondary">
-                          per night
-                        </Typography>
-                      </Box>
-
-                      <Button
-                        component={Link}
-                        to={`/booking?categoryId=${category.id}`}
-                        variant="contained"
-                        endIcon={<ArrowForwardOutlinedIcon />}
-                      >
-                        Book Now
-                      </Button>
-                    </CardActions>
-                  </Box>
-                </Card>
+                <RoomCategoryCard
+                  key={category.id}
+                  category={category}
+                  checkInDate={checkInDate}
+                  checkOutDate={checkOutDate}
+                  hasValidDateRange={hasValidDateRange}
+                />
               ))}
             </Box>
           ) : (

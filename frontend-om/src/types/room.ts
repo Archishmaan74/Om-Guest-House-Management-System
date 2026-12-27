@@ -29,3 +29,10 @@ export interface RoomFilters {
 export interface RoomCardProps {
   room: Room;
 }
+
+export interface RoomAvailability {
+  roomCategoryId: number;
+  totalRooms: number;
+  availableRooms: number;
+  available: boolean;
+}
