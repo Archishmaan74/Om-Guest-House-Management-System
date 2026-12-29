@@ -1,11 +1,13 @@
-
 package com.omguesthouse.backend.controller;
 
 import com.omguesthouse.backend.dto.ApiResponse;
+import com.omguesthouse.backend.dto.ForgotPasswordRequest;
 import com.omguesthouse.backend.dto.LoginRequest;
 import com.omguesthouse.backend.dto.LoginResponse;
 import com.omguesthouse.backend.dto.RegisterRequest;
+import com.omguesthouse.backend.dto.ResetPasswordRequest;
 import com.omguesthouse.backend.service.AuthService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -52,6 +54,36 @@ public class AuthController {
                         true,
                         "Login successful.",
                         authService.login(request)
+                )
+        );
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<ApiResponse<Void>> forgotPassword(
+            @Valid @RequestBody ForgotPasswordRequest request
+    ) {
+        authService.forgotPassword(request.getEmail());
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(
+                        true,
+                        "If an account exists with this email, a password reset link has been sent.",
+                        null
+                )
+        );
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<ApiResponse<Void>> resetPassword(
+            @Valid @RequestBody ResetPasswordRequest request
+    ) {
+        authService.resetPassword(request);
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(
+                        true,
+                        "Password has been reset successfully.",
+                        null
                 )
         );
     }
