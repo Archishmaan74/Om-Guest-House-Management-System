@@ -1,5 +1,6 @@
 export const AppConstants = {
   EMPTY_STRING: "" as string,
+  AUTH_TOKEN_KEY: "om_guest_house_token",
 } as const;
 
 export const RoomFilter = {

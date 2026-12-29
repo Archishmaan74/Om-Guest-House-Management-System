@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router";
 import {
   AppBar,
+  Avatar,
   Box,
   Button,
   Drawer,
@@ -16,17 +17,141 @@ import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
 import LoginOutlinedIcon from "@mui/icons-material/LoginOutlined";
 import PersonAddAlt1OutlinedIcon from "@mui/icons-material/PersonAddAlt1Outlined";
+import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
 import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
 import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 
 import StyledNavbar from "./NavbarStyles";
+import LoginModal from "../Modals/LoginModal/LoginModal";
+import SignUpModal from "../Modals/SignUpModal/SignUpModal";
+import ProfileModal from "../Modals/ProfileModal/ProfileModal";
+import { AppConstants } from "../../constants/om.constants";
+import { useGetMyProfileQuery } from "../../app/services/authApi";
+import { useAppDispatch } from "../../app/hooks";
+import baseApi from "../../app/services/baseApi";
 
 const Navbar = () => {
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const dispatch = useAppDispatch();
 
-  const closeDrawer = () => setIsDrawerOpen(false);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+
+  const [authToken, setAuthToken] = useState<string | null>(() =>
+    localStorage.getItem(AppConstants.AUTH_TOKEN_KEY),
+  );
+
+  const { data: profileResponse, error: profileError } = useGetMyProfileQuery(
+    undefined,
+    {
+      skip: !authToken,
+    },
+  );
+
+  const profile = profileResponse?.data;
+
+  const isUnauthorized =
+    !!profileError && "status" in profileError && profileError.status === 401;
+
+  useEffect(() => {
+    if (isUnauthorized) {
+      localStorage.removeItem(AppConstants.AUTH_TOKEN_KEY);
+    }
+  }, [isUnauthorized]);
+
+  const closeDrawer = () => {
+    setIsDrawerOpen(false);
+  };
+
+  const openLoginModal = () => {
+    closeDrawer();
+    setIsSignUpModalOpen(false);
+    setIsLoginModalOpen(true);
+  };
+
+  const openSignUpModal = () => {
+    closeDrawer();
+    setIsLoginModalOpen(false);
+    setIsSignUpModalOpen(true);
+  };
+
+  const openProfileModal = () => {
+    closeDrawer();
+    setIsProfileModalOpen(true);
+  };
+
+  const handleLoginSuccess = (token: string) => {
+    localStorage.setItem(AppConstants.AUTH_TOKEN_KEY, token);
+    dispatch(baseApi.util.resetApiState());
+    setAuthToken(token);
+    setIsLoginModalOpen(false);
+  };
+
+  const handleProfileUpdated = (token: string) => {
+    localStorage.setItem(AppConstants.AUTH_TOKEN_KEY, token);
+    dispatch(baseApi.util.resetApiState());
+    setAuthToken(token);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem(AppConstants.AUTH_TOKEN_KEY);
+    dispatch(baseApi.util.resetApiState());
+    setAuthToken(null);
+    setIsProfileModalOpen(false);
+  };
+
+  const firstName = profile?.name.trim().split(/\s+/)[0] ?? "";
+
+  const renderAuthenticationActions = () => {
+    if (authToken && !isUnauthorized) {
+      if (profile) {
+        return (
+          <Button
+            className="navbar-profile-button"
+            startIcon={
+              <Avatar className="navbar-profile-avatar">
+                <PersonOutlineOutlinedIcon />
+              </Avatar>
+            }
+            onClick={openProfileModal}
+          >
+            {firstName}
+          </Button>
+        );
+      }
+
+      return (
+        <Box className="navbar-profile-loading">
+          <Avatar className="navbar-profile-avatar">
+            <PersonOutlineOutlinedIcon />
+          </Avatar>
+        </Box>
+      );
+    }
+
+    return (
+      <>
+        <Button
+          className="navbar-login-button"
+          startIcon={<LoginOutlinedIcon />}
+          onClick={openLoginModal}
+        >
+          Login
+        </Button>
+
+        <Button
+          className="navbar-signup-button"
+          startIcon={<PersonAddAlt1OutlinedIcon />}
+          onClick={openSignUpModal}
+        >
+          Sign Up
+        </Button>
+      </>
+    );
+  };
 
   return (
     <StyledNavbar>
@@ -45,6 +170,7 @@ const Navbar = () => {
               <Typography component="span" className="navbar-brand-name">
                 OM Guest House
               </Typography>
+
               <Typography component="span" className="navbar-brand-subtitle">
                 Comfort. Care. Hospitality.
               </Typography>
@@ -88,23 +214,7 @@ const Navbar = () => {
               <DarkModeOutlinedIcon className="theme-dark-icon" />
             </IconButton>
 
-            <Button
-              component={Link}
-              to="/login"
-              className="navbar-login-button"
-              startIcon={<LoginOutlinedIcon />}
-            >
-              Login
-            </Button>
-
-            <Button
-              component={Link}
-              to="/signup"
-              className="navbar-signup-button"
-              startIcon={<PersonAddAlt1OutlinedIcon />}
-            >
-              Sign Up
-            </Button>
+            {renderAuthenticationActions()}
           </Box>
 
           <Box className="navbar-mobile-actions">
@@ -142,6 +252,7 @@ const Navbar = () => {
             <Box className="navbar-logo">
               <ApartmentOutlinedIcon />
             </Box>
+
             <Typography className="navbar-brand-name">
               OM Guest House
             </Typography>
@@ -196,28 +307,31 @@ const Navbar = () => {
           <DarkModeOutlinedIcon />
         </Box>
 
-        <Box className="drawer-actions">
-          <Button
-            component={Link}
-            to="/login"
-            className="navbar-login-button"
-            startIcon={<LoginOutlinedIcon />}
-            onClick={closeDrawer}
-          >
-            Login
-          </Button>
-
-          <Button
-            component={Link}
-            to="/signup"
-            className="navbar-signup-button"
-            startIcon={<PersonAddAlt1OutlinedIcon />}
-            onClick={closeDrawer}
-          >
-            Sign Up
-          </Button>
-        </Box>
+        <Box className="drawer-actions">{renderAuthenticationActions()}</Box>
       </Drawer>
+
+      <LoginModal
+        open={isLoginModalOpen}
+        onClose={() => setIsLoginModalOpen(false)}
+        onSwitchToSignUp={openSignUpModal}
+        onLoginSuccess={handleLoginSuccess}
+      />
+
+      <SignUpModal
+        open={isSignUpModalOpen}
+        onClose={() => setIsSignUpModalOpen(false)}
+        onSwitchToLogin={openLoginModal}
+      />
+
+      {profile && isProfileModalOpen && !isUnauthorized && (
+        <ProfileModal
+          open={isProfileModalOpen}
+          profile={profile}
+          onClose={() => setIsProfileModalOpen(false)}
+          onProfileUpdated={handleProfileUpdated}
+          onLogout={handleLogout}
+        />
+      )}
     </StyledNavbar>
   );
 };

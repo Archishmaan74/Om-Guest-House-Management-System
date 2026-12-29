@@ -27,8 +27,6 @@ const router = createBrowserRouter(
         <Route path="/rooms/:id" element={<div>Room Details</div>} />
         <Route path="/about" element={<div>About Us</div>} />
         <Route path="/contact" element={<ContactUs />} />
-        <Route path="/login" element={<div>Login</div>} />
-        <Route path="/signup" element={<div>Sign Up</div>} />
       </Route>
 
       <Route element={<AppLayout />}>
