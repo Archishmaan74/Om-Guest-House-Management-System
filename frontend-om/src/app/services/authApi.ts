@@ -7,6 +7,8 @@ import type {
   UserProfile,
   UpdateUserProfileRequest,
   ProfileUpdateResponse,
+  ForgotPasswordRequest,
+  ResetPasswordRequest,
 } from "../../types/auth";
 
 export const authApi = baseApi.injectEndpoints({
@@ -24,6 +26,22 @@ export const authApi = baseApi.injectEndpoints({
         url: "/auth/register",
         method: "POST",
         body: signUpData,
+      }),
+    }),
+
+    forgotPassword: builder.mutation<ApiResponse<void>, ForgotPasswordRequest>({
+      query: (forgotPasswordData) => ({
+        url: "/auth/forgot-password",
+        method: "POST",
+        body: forgotPasswordData,
+      }),
+    }),
+
+    resetPassword: builder.mutation<ApiResponse<void>, ResetPasswordRequest>({
+      query: (resetPasswordData) => ({
+        url: "/auth/reset-password",
+        method: "POST",
+        body: resetPasswordData,
       }),
     }),
 
@@ -51,6 +69,8 @@ export const authApi = baseApi.injectEndpoints({
 export const {
   useLoginMutation,
   useSignUpMutation,
+  useForgotPasswordMutation,
+  useResetPasswordMutation,
   useGetMyProfileQuery,
   useUpdateMyProfileMutation,
 } = authApi;

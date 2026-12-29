@@ -23,6 +23,7 @@ const router = createBrowserRouter(
     <>
       <Route element={<PublicLayout />}>
         <Route path="/" element={<Home />} />
+        <Route path="/reset-password" element={<Home />} />
         <Route path="/rooms" element={<Rooms />} />
         <Route path="/rooms/:id" element={<div>Room Details</div>} />
         <Route path="/about" element={<div>About Us</div>} />

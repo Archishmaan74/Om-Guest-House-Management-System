@@ -15,6 +15,7 @@ import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined
 import { useLoginMutation } from "../../../app/services/authApi";
 import { AppConstants } from "../../../constants/om.constants";
 import StyledLoginModal from "./LoginModalStyles";
+import ForgotPasswordModal from "../ForgotPasswordModal/ForgotPasswordModal";
 
 interface LoginModalProps {
   open: boolean;
@@ -33,6 +34,7 @@ const LoginModal = ({
   const [password, setPassword] = useState(AppConstants.EMPTY_STRING);
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState(AppConstants.EMPTY_STRING);
+  const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
 
   const [login, { isLoading }] = useLoginMutation();
 
@@ -71,110 +73,126 @@ const LoginModal = ({
   };
 
   return (
-    <StyledLoginModal
-      open={open}
-      onClose={handleClose}
-      maxWidth={false}
-      aria-labelledby="login-modal-title"
-    >
-      <Box className="modal-container">
-        <IconButton
-          className="modal-close-button"
-          onClick={handleClose}
-          aria-label="Close login modal"
-        >
-          <CloseOutlinedIcon />
-        </IconButton>
-
-        <Box className="modal-brand">
-          <Box className="navbar-logo">
-            <ApartmentOutlinedIcon />
-          </Box>
-
-          <Box className="navbar-brand-copy">
-            <Typography component="span" className="navbar-brand-name">
-              OM Guest House
-            </Typography>
-
-            <Typography component="span" className="navbar-brand-subtitle">
-              Comfort. Care. Hospitality.
-            </Typography>
-          </Box>
-        </Box>
-
-        <Typography id="login-modal-title" className="modal-title">
-          Welcome Back
-        </Typography>
-
-        <Typography className="modal-description">
-          Log in to continue to your account.
-        </Typography>
-
-        {errorMessage && (
-          <Alert severity="error" className="modal-alert">
-            {errorMessage}
-          </Alert>
-        )}
-
-        <Box component="form" onSubmit={handleLogin} className="modal-form">
-          <TextField
-            fullWidth
-            label="Email Address"
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required
-            autoComplete="email"
-          />
-
-          <TextField
-            fullWidth
-            label="Password"
-            type={showPassword ? "text" : "password"}
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            required
-            autoComplete="current-password"
-            slotProps={{
-              input: {
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton
-                      onClick={() => setShowPassword(!showPassword)}
-                      edge="end"
-                      aria-label="Toggle password visibility"
-                    >
-                      {showPassword ? (
-                        <VisibilityOffOutlinedIcon />
-                      ) : (
-                        <VisibilityOutlinedIcon />
-                      )}
-                    </IconButton>
-                  </InputAdornment>
-                ),
-              },
-            }}
-          />
-
-          <Button
-            type="submit"
-            fullWidth
-            variant="contained"
-            className="modal-submit-button"
-            disabled={isLoading}
+    <>
+      <StyledLoginModal
+        open={open}
+        onClose={handleClose}
+        maxWidth={false}
+        aria-labelledby="login-modal-title"
+      >
+        <Box className="modal-container">
+          <IconButton
+            className="modal-close-button"
+            onClick={handleClose}
+            aria-label="Close login modal"
           >
-            {isLoading ? "Logging in..." : "Login"}
-          </Button>
-        </Box>
+            <CloseOutlinedIcon />
+          </IconButton>
 
-        <Typography className="modal-switch-text">
-          Don't have an account?{" "}
-          <Button className="modal-switch-button" onClick={onSwitchToSignUp}>
-            Sign Up
-          </Button>
-        </Typography>
-      </Box>
-    </StyledLoginModal>
+          <Box className="modal-brand">
+            <Box className="navbar-logo">
+              <ApartmentOutlinedIcon />
+            </Box>
+
+            <Box className="navbar-brand-copy">
+              <Typography component="span" className="navbar-brand-name">
+                OM Guest House
+              </Typography>
+
+              <Typography component="span" className="navbar-brand-subtitle">
+                Comfort. Care. Hospitality.
+              </Typography>
+            </Box>
+          </Box>
+
+          <Typography id="login-modal-title" className="modal-title">
+            Welcome Back
+          </Typography>
+
+          <Typography className="modal-description">
+            Log in to continue to your account.
+          </Typography>
+
+          {errorMessage && (
+            <Alert severity="error" className="modal-alert">
+              {errorMessage}
+            </Alert>
+          )}
+
+          <Box component="form" onSubmit={handleLogin} className="modal-form">
+            <TextField
+              fullWidth
+              label="Email Address"
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+              autoComplete="email"
+            />
+
+            <TextField
+              fullWidth
+              label="Password"
+              type={showPassword ? "text" : "password"}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+              autoComplete="current-password"
+              slotProps={{
+                input: {
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={() => setShowPassword(!showPassword)}
+                        edge="end"
+                        aria-label="Toggle password visibility"
+                      >
+                        {showPassword ? (
+                          <VisibilityOffOutlinedIcon />
+                        ) : (
+                          <VisibilityOutlinedIcon />
+                        )}
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                },
+              }}
+            />
+
+            <Button
+              type="submit"
+              fullWidth
+              variant="contained"
+              className="modal-submit-button"
+              disabled={isLoading}
+            >
+              {isLoading ? "Logging in..." : "Login"}
+            </Button>
+          </Box>
+
+          <Typography className="modal-switch-text">
+            Don't have an account?{" "}
+            <Button className="modal-switch-button" onClick={onSwitchToSignUp}>
+              Sign Up
+            </Button>
+          </Typography>
+
+          <Box className="modal-forgot-password">
+            <Button
+              className="modal-forgot-password-button"
+              onClick={() => setForgotPasswordOpen(true)}
+            >
+              Forgot Password?
+            </Button>
+          </Box>
+        </Box>
+      </StyledLoginModal>
+
+      <ForgotPasswordModal
+        open={forgotPasswordOpen}
+        onClose={() => setForgotPasswordOpen(false)}
+      />
+    </>
   );
 };
 
