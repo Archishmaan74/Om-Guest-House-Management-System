@@ -152,6 +152,21 @@ const StyledLoginModal = styled(Dialog)(({ theme }) => ({
       transform: "scale(1)",
     },
   },
+
+  "& .modal-forgot-password": {
+    display: "flex",
+    justifyContent: "center",
+    marginTop: "-0.8rem",
+  },
+
+  "& .modal-forgot-password-button": {
+    minWidth: "auto",
+    padding: "0.2rem 0.5rem",
+    color: theme.palette.primary.main,
+    fontSize: "0.85rem",
+    fontWeight: 700,
+    textTransform: "none",
+  },
 }));
 
 export default StyledLoginModal;
