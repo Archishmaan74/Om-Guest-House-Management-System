@@ -5,6 +5,7 @@ import com.omguesthouse.backend.dto.LoginResponse;
 import com.omguesthouse.backend.dto.RegisterRequest;
 import com.omguesthouse.backend.entity.Role;
 import com.omguesthouse.backend.entity.User;
+import com.omguesthouse.backend.exception.DuplicateResourceException;
 import com.omguesthouse.backend.repository.UserRepository;
 import com.omguesthouse.backend.security.JwtService;
 import org.springframework.beans.factory.annotation.Value;
@@ -40,7 +41,7 @@ public class AuthService {
     public void register(RegisterRequest request) {
 
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
-            throw new RuntimeException("Email already exists");
+            throw new DuplicateResourceException("Email already exists.");
         }
 
         User user = new User(

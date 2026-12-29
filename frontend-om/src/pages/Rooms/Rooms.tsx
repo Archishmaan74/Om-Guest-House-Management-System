@@ -13,8 +13,8 @@ import {
 import AcUnitOutlinedIcon from "@mui/icons-material/AcUnitOutlined";
 import BathtubOutlinedIcon from "@mui/icons-material/BathtubOutlined";
 import KingBedOutlinedIcon from "@mui/icons-material/KingBedOutlined";
-import { useGetRoomCategoriesQuery } from "../../app/services/roomsApis";
-import { useGetMediaQuery } from "../../app/services/mediaApis";
+import { useGetRoomCategoriesQuery } from "../../app/services/roomsApi";
+import { useGetMediaQuery } from "../../app/services/mediaApi";
 import {
   BathroomType,
   RoomFilter,

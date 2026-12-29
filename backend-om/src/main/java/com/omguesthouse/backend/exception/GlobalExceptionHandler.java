@@ -1,8 +1,10 @@
+
 package com.omguesthouse.backend.exception;
 
 import com.omguesthouse.backend.dto.ApiResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -29,6 +31,17 @@ public class GlobalExceptionHandler {
             InvalidRequestException e) {
         return ResponseEntity.badRequest()
                 .body(new ApiResponse<>(false, e.getMessage(), null));
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ApiResponse<?>> handleAuthenticationException(
+            AuthenticationException e) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(new ApiResponse<>(
+                        false,
+                        "Invalid email or password.",
+                        null
+                ));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

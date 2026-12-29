@@ -11,7 +11,7 @@ import BathtubOutlinedIcon from "@mui/icons-material/BathtubOutlined";
 import KingBedOutlinedIcon from "@mui/icons-material/KingBedOutlined";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import { Link } from "react-router";
-import { useGetRoomAvailabilityQuery } from "../../../app/services/roomsApis";
+import { useGetRoomAvailabilityQuery } from "../../../app/services/roomsApi";
 import { AppConstants } from "../../../constants/om.constants";
 import type { RoomCategory } from "../../../types/room";
 import RoomCategoryCardStyles from "./RoomCategoryCardStyles";

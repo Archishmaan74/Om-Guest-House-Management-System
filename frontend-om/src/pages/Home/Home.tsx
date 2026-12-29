@@ -9,8 +9,8 @@ import Loader from "../../components/Loader/Loader";
 
 import HomeStyles from "./HomeStyles";
 import Spacer from "../../styledUtils/Spacer";
-import { useGetMediaQuery } from "../../app/services/mediaApis";
-import { useGetRoomCategoriesQuery } from "../../app/services/roomsApis";
+import { useGetMediaQuery } from "../../app/services/mediaApi";
+import { useGetRoomCategoriesQuery } from "../../app/services/roomsApi";
 
 const Home = () => {
   const { data: media = [], isLoading: isMediaLoading } =

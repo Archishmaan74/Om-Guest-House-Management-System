@@ -189,6 +189,44 @@ const StyledNavbar = styled("header")(({ theme }) => ({
     },
   },
 
+  "& .navbar-profile-button": {
+    minHeight: "2.6rem",
+    padding: "0.3rem 0.8rem",
+    border: `1px solid ${theme.palette.divider}`,
+    borderRadius: "0.7rem",
+    color: theme.palette.text.primary,
+    textTransform: "none",
+    fontWeight: 600,
+    gap: "0.4rem",
+
+    "&:hover": {
+      color: theme.palette.primary.main,
+      backgroundColor: theme.palette.action.hover,
+    },
+
+    "& .MuiButton-startIcon": {
+      marginRight: "0.2rem",
+    },
+  },
+
+  "& .navbar-profile-avatar": {
+    width: "2rem",
+    height: "2rem",
+    color: theme.palette.primary.contrastText,
+    backgroundColor: theme.palette.primary.main,
+
+    "& .MuiSvgIcon-root": {
+      fontSize: "1.3rem",
+    },
+  },
+
+  "& .navbar-profile-loading": {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: "0.3rem 0.8rem",
+  },
+
   "& .navbar-mobile-actions": {
     display: "none",
     alignItems: "center",
@@ -208,6 +246,80 @@ const StyledNavbar = styled("header")(({ theme }) => ({
     border: `1px solid ${theme.palette.divider}`,
     borderRadius: "0.7rem",
   },
+
+  "& .navbar-drawer .MuiDrawer-paper": {
+    width: "min(20rem, 85vw)",
+    padding: "1.2rem",
+    display: "flex",
+    flexDirection: "column",
+  },
+
+  "& .drawer-header": {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: "2rem",
+  },
+
+  "& .drawer-brand": {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.7rem",
+    color: theme.palette.text.primary,
+    textDecoration: "none",
+  },
+
+  "& .drawer-navigation": {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+
+  "& .drawer-nav-link": {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.8rem",
+    padding: "0.8rem",
+    borderRadius: "0.6rem",
+    color: theme.palette.text.secondary,
+    textDecoration: "none",
+    fontSize: "0.95rem",
+
+    "&:hover": {
+      color: theme.palette.primary.main,
+      backgroundColor: theme.palette.action.hover,
+    },
+
+    "&.active": {
+      color: theme.palette.primary.main,
+      backgroundColor: theme.palette.action.selected,
+      fontWeight: 600,
+    },
+  },
+
+  "& .drawer-theme-placeholder": {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: "auto",
+    padding: "1rem 0",
+    color: theme.palette.text.secondary,
+    fontSize: "0.9rem",
+  },
+
+  "& .drawer-actions": {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.7rem",
+    paddingTop: "1rem",
+    borderTop: `1px solid ${theme.palette.divider}`,
+  },
+
+  "& .drawer-actions .navbar-login-button, & .drawer-actions .navbar-signup-button, & .drawer-actions .navbar-profile-button":
+    {
+      width: "100%",
+      justifyContent: "center",
+    },
 }));
 
 export default StyledNavbar;
